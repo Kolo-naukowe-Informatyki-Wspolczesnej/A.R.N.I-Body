@@ -25,6 +25,24 @@ namespace Config {
 
     // Protection against loss of signal (ms)
     constexpr unsigned long FAILSAFE_TIMEOUT = 500;
+
+    // Servo
+    constexpr uint8_t PIN_SERVO = 32;
+    constexpr int SERVO_CLOSE_ANGLE = 0;
+    constexpr int SERVO_OPEN_ANGLE = 90;
+    constexpr unsigned long SERVO_OPEN_TIME = 5000;
+
+    // Audio MAX98357A (I2S)
+    constexpr uint8_t PIN_I2S_BCLK = 21;
+    constexpr uint8_t PIN_I2S_LRC  = 22;
+    constexpr uint8_t PIN_I2S_DIN  = 17;
+
+    // SD (SPI)
+    constexpr uint8_t PIN_SD_SCK   = 18;
+    constexpr uint8_t PIN_SD_MISO  = 19;
+    constexpr uint8_t PIN_SD_MOSI  = 23;
+    constexpr uint8_t PIN_SD_CS    = 5;
+
 }
 
 struct ControlerData {
