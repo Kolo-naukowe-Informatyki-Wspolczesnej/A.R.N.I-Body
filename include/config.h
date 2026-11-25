@@ -55,6 +55,5 @@ namespace Config {
 struct ControlerData {
     int16_t steer;
     int16_t throttle;
-    uint8_t servoAngle;
     bool button;
 };
