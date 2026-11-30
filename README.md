@@ -120,3 +120,73 @@ Karta pamięci musi być sformatowana jako **FAT32**, a plik dźwiękowy nazwany
 ## Dodatkowe uwagi o zasilaniu L298N (ściągawka)
 - **Minimalne napięcie do jazdy:** Układ L298N ma duży spadek napięcia (1,8 V – 4,9 V), więc przy zasilaniu 5 V–6 V silniki mogą nie mieć siły ruszyć. Najlepiej zasilać je napięciem **7,4 V – 12 V**.
 - **Zworka 5V Enable:** Przy napięciu powyżej 12 V lub gdy zasilasz logikę z zewnętrznej przetwornicy (jak w tym projekcie), zworka **musi być zdjęta**. Zasilanie ESP32 z wbudowanego stabilizatora 78M05 w L298N jest ryzykowne ze względu na skoki prądu Wi-Fi/ESP-NOW (powoduje restarty), dlatego używamy zewnętrznej przetwornicy MP1584EN.
+
+## Schemat podłączenia 
+![Schemat podłączenia](docs/schemta_podłączenia_robota.drawio.png)
+
+## Schematy algorytmów
+
+### Główny algorytm 
+```mermaid
+flowchart TD
+    Start([Start odbiornika]) --> Setup["setup()<br/>- Serial (115200)<br/>- robot.begin() [PWM silników]<br/>- radio.begin() [WiFi STA + ESP-NOW]<br/>- audio.begin() [SD SPI + I2S + MP3]<br/>- mechanism.begin() [Serwo na 0°]"]
+    Setup --> LoopStart
+
+    subgraph Pętla główna [loop]
+        LoopStart([Początek loop]) --> AudioUpd["audio.update()<br/>Dekodowanie kolejnej ramki MP3<br/>(jeśli gra, a koniec pliku -> stop)"]
+        AudioUpd --> CheckTimer{"millis() - lastLoopTime<br/>< 20 ms?"}
+        CheckTimer -- Tak --> LoopStart
+        CheckTimer -- Nie --> UpdateTimer["lastLoopTime = millis()"]
+        
+        UpdateTimer --> CheckConn{"radio.isConnected()?<br/>(czas od paczki <= 500 ms)"}
+        CheckConn -- Nie --> Failsafe["FAILSAFE: robot.stop()"] --> LoopStart
+        CheckConn -- Tak --> GetData["data = radio.getData()"]
+        
+        GetData --> CheckBtn{"data.button == 1<br/>AND !lastButtonState<br/>AND !mechanism.isActive()?"}
+        CheckBtn -- Tak --> TriggerMech["robot.stop()<br/>mechanism.trigger() [Serwo 90°, start 5s]<br/>audio.play('/song.mp3')"] --> SaveBtn
+        CheckBtn -- Nie --> SaveBtn["lastButtonState = data.button"]
+        
+        SaveBtn --> UpdateMech{"mechanism.update()?<br/>(minęło 5000 ms?)"}
+        UpdateMech -- Tak --> StopAudio["Serwo -> 0°, _isActive = false<br/>audio.stop()"] --> CheckActive
+        UpdateMech -- Nie --> CheckActive{"mechanism.isActive()?"}
+        
+        CheckActive -- Tak --> LockDrive["robot.stop()<br/>(jazda zablokowana)"] --> PrintLog
+        CheckActive -- Nie --> Drive["robot.drive(throttle, steer)"] --> PrintLog
+        
+        PrintLog["Serial.printf(...)"] --> LoopStart
+    end
+
+    RxInt(["Przerwanie WiFi: Receiver::onDataRecv()"]) --> CheckLen{"len == sizeof(ControlerData)?"}
+    CheckLen -- Tak --> CopyData["memcpy do _incomingData<br/>_lastRecvTime = millis()"]
+    CheckLen -- Nie --> Ignore(["Ignoruj paczkę"])
+```
+
+## Algorytm sterowania napędem
+```mermaid
+flowchart TD
+    Start([Start: drive throttle, steer]) --> Invert["Uwzględnij flagi odwrócenia osi:<br/>accelerate = REVERSE_ACCELERATE ? -throttle : throttle<br/>turn = REVERSE_TURN ? -steer : steer"]
+    Invert --> CheckDead{"abs(accelerate) < 10?"}
+    
+    CheckDead -- Tak --> Spin["Obrót w miejscu (czołgowy):<br/>leftWheel = turn<br/>rightWheel = -turn"] --> SetMotors
+    
+    CheckDead -- Nie --> CalcCorr["turnCorrection = turn * 0.8"]
+    CalcCorr --> CheckDir{"accelerate > 0?<br/>(jazda do przodu)"}
+    
+    CheckDir -- Tak --> MixFwd["leftWheel = accelerate + turnCorrection<br/>rightWheel = accelerate - turnCorrection"] --> Norm
+    CheckDir -- Nie --> MixBwd["leftWheel = accelerate - turnCorrection<br/>rightWheel = accelerate + turnCorrection"] --> Norm
+    
+    Norm{"max(|left|, |right|) > 100?"}
+    Norm -- Tak --> Scale["Skaluj proporcjonalnie do max 100%:<br/>wheel = (wheel * 100) / maxVal"] --> SetMotors
+    Norm -- Nie --> SetMotors
+    
+    SetMotors["Zapisz _lastLeftSpeed, _lastRightSpeed<br/>Wywołaj Motor::setSpeed() dla obu kół"] --> MotorStart
+
+    subgraph Motor [Motor::setSpeed dla każdego koła]
+        MotorStart["Ogranicz speedPct do [-100, 100]"] --> IsZero{"setPct == 0?"}
+        IsZero -- Tak --> MStop["IN1=LOW, IN2=LOW, PWM=0"]
+        IsZero -- Nie --> MapPWM["pwmVal = map(|setPct|, 1..100 -> 120..255)"]
+        MapPWM --> MDir{"setPct > 0?"}
+        MDir -- Tak --> MFwd["IN1=HIGH, IN2=LOW<br/>writePWM(pwmVal)"]
+        MDir -- Nie --> MBwd["IN1=LOW, IN2=HIGH<br/>writePWM(pwmVal)"]
+    end
+```
