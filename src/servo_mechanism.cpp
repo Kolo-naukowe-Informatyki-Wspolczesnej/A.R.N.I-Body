@@ -16,7 +16,7 @@ void ServoMechanism::trigger() {
 }
 
 bool ServoMechanism::update() {
-    if (_isActive) return false;
+    if (!_isActive) return false;
 
     if (millis() - _openStartTime >= Config::SERVO_OPEN_TIME) {
         _servo.write(Config::SERVO_CLOSE_ANGLE);

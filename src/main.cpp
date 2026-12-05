@@ -41,7 +41,7 @@ void loop() {
     if (data.button && !lastButtonState && !mechanism.isActive()) {
         robot.stop();
         mechanism.trigger();
-        audio.play();
+        audio.play(); 
         Serial.println("STOP -> Servo OPEN + AUDIO (5s)");
     }
 
