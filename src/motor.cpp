@@ -34,7 +34,7 @@ void Motor::setSpeed(int speedPct) {
         return;
     }
 
-    int pwmVal = map(abs(setPct), 1, 100, Config::MIN_PWM, 255);
+    int pwmVal = map(abs(setPct), 1, 100, Config::MIN_PWM, Config::MAX_PWM);
 
    if (setPct > 0) {
         digitalWrite(_pinIN1, HIGH);
