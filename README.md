@@ -20,7 +20,7 @@ W tym projekcie zasilanie silników (12 V) jest oddzielone od zasilania elektron
 1. **Linia 12 V (z koszyka 8xAA):**
    - Czerwony przewód (`+12V`) trafia bezpośrednio na zacisk **`+12V` w L298N** oraz na wejście **`IN+` przetwornicy MP1584EN**.
    - **WAŻNE:** Zworka **5V Enable** na płytce L298N musi być **ZDJĘTA** (logikę L298N zasilamy z przetwornicy, a nie z wbudowanego stabilizatora).
-   - Można spiąc to wszystko Wago
+   - Można spiąć to wszystko Wago
 
 2. **Szyna `+5V` (złączka WAGO podłączona do `OUT+` przetwornicy MP1584EN):**
    *Przed podłączeniem czegokolwiek wyreguluj przetwornicę multimetrem na **4,9 V – 5,0 V**.* Do tej szyny podłączasz:
@@ -42,16 +42,16 @@ W tym projekcie zasilanie silników (12 V) jest oddzielone od zasilania elektron
 
 ---
 
-## Podłączenie ESP32 do L298N
+## Podłączenie ESP32 do L298N *(Lewa listwa ESP32)*
 
 | L298N      | ESP32    | Opis                                                                               |
 |------------|----------|------------------------------------------------------------------------------------|
-| ENA        | GPIO 25  | Regulacja prędkości (PWM) dla Kanału A                                             |
-| IN1        | GPIO 26  | Sterowanie kierunkiem obrotów Kanału A                                             |
-| IN2        | GPIO 27  | Sterowanie kierunkiem obrotów Kanału A                                             |
-| ENB        | GPIO 13  | Regulacja prędkości (PWM) dla Kanału B                                             |
-| IN3        | GPIO 14  | Sterowanie kierunkiem obrotów Kanału B                                             |
-| IN4        | GPIO 12  | Sterowanie kierunkiem obrotów Kanału B                                             |
+| ENA        | GPIO 32  | Regulacja prędkości (PWM, kanał 4) dla Kanału A                                    |
+| IN1        | GPIO 33  | Sterowanie kierunkiem obrotów Kanału A                                             |
+| IN2        | GPIO 25  | Sterowanie kierunkiem obrotów Kanału A                                             |
+| IN3        | GPIO 26  | Sterowanie kierunkiem obrotów Kanału B                                             |
+| IN4        | GPIO 27  | Sterowanie kierunkiem obrotów Kanału B                                             |
+| ENB        | GPIO 14  | Regulacja prędkości (PWM, kanał 5) dla Kanału B                                    |
 | Zacisk GND | WAGO GND | Wspólna masa — niezbędna, aby sygnały sterujące z ESP32 były poprawnie odczytywane |
 
 ---
@@ -74,17 +74,17 @@ W tym projekcie zasilanie silników (12 V) jest oddzielone od zasilania elektron
 
 ---
 
-## Podłączenie serwa SG90
+## Podłączenie serwa SG90 *(Lewa listwa ESP32)*
 
 | Przewód serwa              | Gdzie podłączyć | Opis                                   |
 |----------------------------|-----------------|----------------------------------------|
-| **Żółty** (ze strzałką)    | ESP32 `GPIO 32` | Sygnał PWM (osobny Timer 2 w kodzie)   |
+| **Żółty** (ze strzałką)    | ESP32 `GPIO 13` | Sygnał PWM (osobny Timer 0 w kodzie)   |
 | **Czerwony** (środkowy)    | WAGO `+5V`      | Zasilanie z przetwornicy MP1584EN      |
 | **Brązowy**                | WAGO `GND`      | Wspólna masa                           |
 
 ---
 
-## Podłączenie czytnika kart SD (SPI)
+## Podłączenie czytnika kart SD (SPI) *(Prawa listwa ESP32)*
 
 Karta pamięci musi być sformatowana jako **FAT32**, a plik dźwiękowy nazwany dokładnie `song.mp3` w głównym katalogu karty (albo trzeba będzie zmieniać w `Config.h`, a tego nie chcemy) (**Na razie jest makrena XD**).
 
@@ -95,12 +95,12 @@ Karta pamięci musi być sformatowana jako **FAT32**, a plik dźwiękowy nazwany
 | **GND**            | WAGO `GND`      | Wspólna masa (wystarczy jeden z dwóch pinów GND)   |
 | **CS**             | ESP32 `GPIO 5`  | Chip Select                                        |
 | **MOSI**           | ESP32 `GPIO 23` | Master Out Slave In                                |
-| **SCK**            | ESP32 `GPIO 18` | Zegar SPI                                          |
 | **MISO**           | ESP32 `GPIO 19` | Master In Slave Out                                |
+| **SCK**            | ESP32 `GPIO 18` | Zegar SPI                                          |
 
 ---
 
-## Podłączenie wzmacniacza MAX98357A (I2S) i głośnika
+## Podłączenie wzmacniacza MAX98357A (I2S) i głośnika *(Prawa listwa ESP32)*
 
 **UWAGA:** Nigdy nie zwieraj ze sobą przewodów głośnika (`+` i `-`) ani nie podłączaj żadnego z nich do masy `GND` — uszkodzi to wzmacniacz.
 
@@ -108,9 +108,9 @@ Karta pamięci musi być sformatowana jako **FAT32**, a plik dźwiękowy nazwany
 |------------------|-----------------|-------------------------------------------------|
 | **Vin**          | WAGO `+5V`      | Zasilanie wzmacniacza                           |
 | **GND**          | WAGO `GND`      | Wspólna masa                                    |
-| **BCLK**         | ESP32 `GPIO 21` | Zegar bitowy I2S                                |
-| **LRC**          | ESP32 `GPIO 22` | Wybór kanału (LRCLK)                            |
-| **DIN**          | ESP32 `GPIO 17` | Dane audio (często opisany jako `TX2`)          |
+| **BCLK**         | ESP32 `GPIO 17` | Zegar bitowy I2S (często opisany jako `TX2`)    |
+| **LRC**          | ESP32 `GPIO 16` | Wybór kanału LRCLK (często opisany jako `RX2`)  |
+| **DIN**          | ESP32 `GPIO 4`  | Dane audio                                      |
 | **GAIN**         | *Zostaw pusty*  | Domyślne wzmocnienie 9 dB                       |
 | **SD**           | *Zostaw pusty*  | Domyślnie aktywny (miksowanie L+R)              |
 | **`+` / `-`**    | Głośnik         | Złącze śrubowe (czerwony do `+`, czarny do `-`) |
@@ -129,7 +129,7 @@ Karta pamięci musi być sformatowana jako **FAT32**, a plik dźwiękowy nazwany
 ### Główny algorytm 
 ```mermaid
 flowchart TD
-    Start([Start odbiornika]) --> Setup["setup()<br/>- Serial (115200)<br/>- robot.begin() [PWM silników]<br/>- radio.begin() [WiFi STA + ESP-NOW]<br/>- audio.begin() [SD SPI + I2S + MP3]<br/>- mechanism.begin() [Serwo na 0°]"]
+    Start([Start odbiornika]) --> Setup["setup()<br/>- Serial (115200)<br/>- robot.begin() [PWM silników]<br/>- audio.begin() [SD SPI + I2S + MP3]<br/>- mechanism.begin() [Serwo na 0°]<br/>- radio.begin() [WiFi STA + ESP-NOW]"]
     Setup --> LoopStart
 
     subgraph Pętla główna [loop]
@@ -159,9 +159,11 @@ flowchart TD
     RxInt(["Przerwanie WiFi: Receiver::onDataRecv()"]) --> CheckLen{"len == sizeof(ControlerData)?"}
     CheckLen -- Tak --> CopyData["memcpy do _incomingData<br/>_lastRecvTime = millis()"]
     CheckLen -- Nie --> Ignore(["Ignoruj paczkę"])
+
 ```
 
 ## Algorytm sterowania napędem
+
 ```mermaid
 flowchart TD
     Start([Start: drive throttle, steer]) --> Invert["Uwzględnij flagi odwrócenia osi:<br/>accelerate = REVERSE_ACCELERATE ? -throttle : throttle<br/>turn = REVERSE_TURN ? -steer : steer"]
@@ -184,9 +186,10 @@ flowchart TD
     subgraph Motor [Motor::setSpeed dla każdego koła]
         MotorStart["Ogranicz speedPct do [-100, 100]"] --> IsZero{"setPct == 0?"}
         IsZero -- Tak --> MStop["IN1=LOW, IN2=LOW, PWM=0"]
-        IsZero -- Nie --> MapPWM["pwmVal = map(|setPct|, 1..100 -> 120..255)"]
+        IsZero -- Nie --> MapPWM["pwmVal = map(|setPct|, 1..100 -> MIN_PWM..MAX_PWM)"]
         MapPWM --> MDir{"setPct > 0?"}
         MDir -- Tak --> MFwd["IN1=HIGH, IN2=LOW<br/>writePWM(pwmVal)"]
         MDir -- Nie --> MBwd["IN1=LOW, IN2=HIGH<br/>writePWM(pwmVal)"]
     end
+
 ```
