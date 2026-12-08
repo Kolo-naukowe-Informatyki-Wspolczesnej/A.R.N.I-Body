@@ -129,7 +129,7 @@ Karta pamięci musi być sformatowana jako **FAT32**, a plik dźwiękowy nazwany
 ### Główny algorytm 
 ```mermaid
 flowchart TD
-    Start([Start odbiornika]) --> Setup["setup()<br/>- Serial (115200)<br/>- robot.begin() [PWM silników]<br/>- audio.begin() [SD SPI + I2S + MP3]<br/>- mechanism.begin() [Serwo na 0°]<br/>- radio.begin() [WiFi STA + ESP-NOW]"]
+    Start([Start odbiornika]) --> Setup["setup()<br/>- Serial (115200)<br/>- mechanism.begin() [Serwo na 90°]<br/>- robot.begin() [PWM silników]<br/>- audio.begin() [SD SPI + I2S + MP3]<br/>- radio.begin() [WiFi STA + ESP-NOW]"]
     Setup --> LoopStart
 
     subgraph Pętla główna [loop]
@@ -143,11 +143,11 @@ flowchart TD
         CheckConn -- Tak --> GetData["data = radio.getData()"]
         
         GetData --> CheckBtn{"data.button == 1<br/>AND !lastButtonState<br/>AND !mechanism.isActive()?"}
-        CheckBtn -- Tak --> TriggerMech["robot.stop()<br/>mechanism.trigger() [Serwo 90°, start 5s]<br/>audio.play('/song.mp3')"] --> SaveBtn
+        CheckBtn -- Tak --> TriggerMech["robot.stop()<br/>mechanism.trigger() [Serwo 0°, start 5s]<br/>audio.play('/song.mp3')"] --> SaveBtn
         CheckBtn -- Nie --> SaveBtn["lastButtonState = data.button"]
         
         SaveBtn --> UpdateMech{"mechanism.update()?<br/>(minęło 5000 ms?)"}
-        UpdateMech -- Tak --> StopAudio["Serwo -> 0°, _isActive = false<br/>audio.stop()"] --> CheckActive
+        UpdateMech -- Tak --> StopAudio["Serwo -> 90°, _isActive = false<br/>audio.stop()"] --> CheckActive
         UpdateMech -- Nie --> CheckActive{"mechanism.isActive()?"}
         
         CheckActive -- Tak --> LockDrive["robot.stop()<br/>(jazda zablokowana)"] --> PrintLog
