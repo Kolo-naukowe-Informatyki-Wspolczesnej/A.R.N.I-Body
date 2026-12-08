@@ -19,10 +19,10 @@ bool lastButtonState = false;
 void setup() {
     Serial.begin(115200);
     
-    robot.begin();
-    radio.begin();
-    audio.begin();
     mechanism.begin();
+    robot.begin();
+    audio.begin();
+    radio.begin();
 }
 
 void loop() {

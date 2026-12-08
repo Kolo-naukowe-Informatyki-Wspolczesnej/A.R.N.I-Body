@@ -6,10 +6,10 @@ namespace Config {
     constexpr bool REVERSE_TURN = false;
 
     // Driving parameters and PWM
-    constexpr uint8_t MIN_PWM = 150;
-    constexpr uint8_t MAX_PWM = 180; // Ograniczenie prędkości (zakres 0-255)
+    constexpr uint8_t MIN_PWM = 160;
+    constexpr uint8_t MAX_PWM = 200; 
     constexpr float STEERING_SENSITIVITY = 0.8f;
-    constexpr uint16_t PWM_FREQ = 5000;
+    constexpr uint16_t PWM_FREQ = 1000;
     constexpr uint8_t PWM_RES = 8;
 
     // Left motor (Channel A)
@@ -21,13 +21,13 @@ namespace Config {
     // Right motor (Channel B)
     constexpr uint8_t PIN_IN3  = 26;
     constexpr uint8_t PIN_IN4  = 27; 
-    constexpr uint8_t PIN_ENB  = 14;
+    constexpr uint8_t PIN_ENB  = 13;
     constexpr uint8_t CH_RIGHT = 5;  
 
     // Servo
-    constexpr uint8_t PIN_SERVO = 13;
-    constexpr uint8_t SERVO_CLOSE_ANGLE = 0;   
-    constexpr uint8_t SERVO_OPEN_ANGLE  = 90;  
+    constexpr uint8_t PIN_SERVO = 15;
+    constexpr uint8_t SERVO_CLOSE_ANGLE = 90;   
+    constexpr uint8_t SERVO_OPEN_ANGLE  = 0;  
     constexpr uint8_t SERVO_PERIOD_HZ = 50;
     constexpr uint16_t SERVO_MIN_US = 500;
     constexpr uint16_t SERVO_MAX_US = 2400;

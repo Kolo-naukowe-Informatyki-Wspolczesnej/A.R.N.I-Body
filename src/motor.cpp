@@ -6,9 +6,11 @@ Motor::Motor(uint8_t pinIN1, uint8_t pinIN2, uint8_t pinEN, uint8_t pwmChannel)
 void Motor::begin() {
     pinMode(_pinIN1, OUTPUT);
     pinMode(_pinIN2, OUTPUT);
+    digitalWrite(_pinIN1, LOW);
+    digitalWrite(_pinIN2, LOW);
 
     #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
-    ledcAttach(_pinEN, Config::PWM_FREQ, Config::PWM_RES);
+        ledcAttachChannel(_pinEN, Config::PWM_FREQ, Config::PWM_RES, _pwmChannel);
     #else
         ledcSetup(_pwmChannel, Config::PWM_FREQ, Config::PWM_RES);
         ledcAttachPin(_pinEN, _pwmChannel);
@@ -36,7 +38,7 @@ void Motor::setSpeed(int speedPct) {
 
     int pwmVal = map(abs(setPct), 1, 100, Config::MIN_PWM, Config::MAX_PWM);
 
-   if (setPct > 0) {
+    if (setPct > 0) {
         digitalWrite(_pinIN1, HIGH);
         digitalWrite(_pinIN2, LOW);
     } else {
