@@ -2,6 +2,9 @@
 
 Dwukołowy robot zdalnie sterowany przez **ESP-NOW**, wyposażony w mechanizm ramienia na serwie **SG90** oraz odtwarzacz efektów dźwiękowych MP3 z karty microSD przez wzmacniacz I2S **MAX98357A**.
 
+> [!TIP]
+> **Pełna dokumentacja projektu (schematy, instrukcja uruchomienia, BOM):** [Otwórz A.R.N.I Wiki (GitHub Pages)](https://kolo-naukowe-informatyki-wspolczesnej.github.io/A.R.N.I-Wiki/)
+
 ## Potrzebne komponenty
 - **ESP32** (klasyczne, np. NodeMCU-32)
 - Sterownik silników **L298N**
