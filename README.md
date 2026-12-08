@@ -1,12 +1,14 @@
-# Robot oparty na ESP32
+# Arni — robot zdalnie sterowany na ESP32
+
+Dwukołowy robot zdalnie sterowany przez **ESP-NOW**, wyposażony w mechanizm ramienia na serwie **SG90** oraz odtwarzacz efektów dźwiękowych MP3 z karty microSD przez wzmacniacz I2S **MAX98357A**.
 
 ## Potrzebne komponenty
-- ESP32 (najlepiej klasyczne, np. NodeMCU-32)
-- Sterownik silników L298N
-- 2x silniki TT (żółte) + koła
-- Zewnętrzne źródło zasilania: koszyk na baterie 8xAA (~12 V) *(koszyk 4xAA jest za słaby)*
-- Przetwornica step-down **MP1584EN** (wyregulowana na **4,9 V – 5,0 V**)
-- Złączki **WAGO** do rozprowadzenia zasilania (`+5V` i `GND`)
+- **ESP32** (klasyczne, np. NodeMCU-32)
+- Sterownik silników **L298N**
+- **2x silniki TT** (żółte) + koła + **2x kondensator ceramiczny 100 nF** (wlutowane między styki każdego silnika do tłumienia zakłóceń)
+- Zewnętrzne źródło zasilania: koszyk na baterie **8xAA** (~12 V) *(koszyk 4xAA jest za słaby)*
+- Przetwornica step-down **MP1584EN** (wyregulowana na **5,0 V – 5,1 V**)
+- Złączki **WAGO** do rozprowadzenia zasilania (`+5V` i `GND`) 
 - Serwo **SG90**
 - Moduł czytnika kart microSD (SPI) + karta sformatowana w **FAT32** z plikiem `/song.mp3`
 - Wzmacniacz audio I2S **MAX98357A** + głośnik (np. 3 W)
@@ -15,15 +17,15 @@
 
 ## Zasilanie i rozprowadzenie szyn (WAGO)
 
-W tym projekcie zasilanie silników (12 V) jest oddzielone od zasilania elektroniki (5 V), aby uniknąć restartów ESP32 przy ruszaniu i odtwarzaniu dźwięku.
+W robocie **Arni** zasilanie silników (12 V) jest oddzielone od zasilania elektroniki (5 V), aby uniknąć restartów ESP32 przy ruszaniu, pracy serwa i odtwarzaniu dźwięku.
 
 1. **Linia 12 V (z koszyka 8xAA):**
    - Czerwony przewód (`+12V`) trafia bezpośrednio na zacisk **`+12V` w L298N** oraz na wejście **`IN+` przetwornicy MP1584EN**.
    - **WAŻNE:** Zworka **5V Enable** na płytce L298N musi być **ZDJĘTA** (logikę L298N zasilamy z przetwornicy, a nie z wbudowanego stabilizatora).
-   - Można spiąć to wszystko Wago
+   - Połączenia można wygodnie rozprowadzić na złączkach WAGO.
 
 2. **Szyna `+5V` (złączka WAGO podłączona do `OUT+` przetwornicy MP1584EN):**
-   *Przed podłączeniem czegokolwiek wyreguluj przetwornicę multimetrem na **4,9 V – 5,0 V**.* Do tej szyny podłączasz:
+   *Przed podłączeniem czegokolwiek wyreguluj przetwornicę multimetrem na **5,0 V – 5,1 V** (daje to równe ~`5,0 V` bezpośrednio na pinach ESP32 po uwzględnieniu spadku na przewodach).* Do tej szyny podłączasz:
    - **ESP32** → pin **`VIN`** (lub `5V`) *(UWAGA: wypnij ten kabel na czas wgrywania kodu lub używania Serial Monitora przez USB!)*
    - **L298N** → zacisk **`+5V`** (zasilanie logiki przy zdjętej zworce 5V Enable)
    - **Serwo SG90** → **czerwony** przewód (środkowy)
@@ -58,7 +60,7 @@ W tym projekcie zasilanie silników (12 V) jest oddzielone od zasilania elektron
 
 ## Podłączenie silników
 
-**WAŻNE:** Musi być podłączone dokładnie w tej kolejności, bo jak się pomyli kable, to jedno koło pojedzie w przód, a drugie w tył XD
+**WAŻNE:** Podłącz przewody dokładnie w poniższej kolejności, aby oba koła obracały się w tę samą stronę podczas jazdy na wprost. Między blaszkami zasilającymi każdego silnika dolutowany jest kondensator ceramiczny **100 nF**.
 
 **Kanał A (lewy silnik)**
 | Silnik         | L298N       |
@@ -86,7 +88,7 @@ W tym projekcie zasilanie silników (12 V) jest oddzielone od zasilania elektron
 
 ## Podłączenie czytnika kart SD (SPI) *(Prawa listwa ESP32)*
 
-Karta pamięci musi być sformatowana jako **FAT32**, a plik dźwiękowy nazwany dokładnie `song.mp3` w głównym katalogu karty (albo trzeba będzie zmieniać w `Config.h`, a tego nie chcemy) (**Na razie jest makrena XD**).
+Karta pamięci musi być sformatowana jako **FAT32**, a plik dźwiękowy nazwany dokładnie `song.mp3` w głównym katalogu karty (zgodnie ze stałą `AUDIO_FILE` w `config.h`).
 
 | Pin na czytniku SD | Gdzie podłączyć | Opis                                               |
 |--------------------|-----------------|----------------------------------------------------|
@@ -118,8 +120,8 @@ Karta pamięci musi być sformatowana jako **FAT32**, a plik dźwiękowy nazwany
 ---
 
 ## Dodatkowe uwagi o zasilaniu L298N (ściągawka)
-- **Minimalne napięcie do jazdy:** Układ L298N ma duży spadek napięcia (1,8 V – 4,9 V), więc przy zasilaniu 5 V–6 V silniki mogą nie mieć siły ruszyć. Najlepiej zasilać je napięciem **7,4 V – 12 V**.
-- **Zworka 5V Enable:** Przy napięciu powyżej 12 V lub gdy zasilasz logikę z zewnętrznej przetwornicy (jak w tym projekcie), zworka **musi być zdjęta**. Zasilanie ESP32 z wbudowanego stabilizatora 78M05 w L298N jest ryzykowne ze względu na skoki prądu Wi-Fi/ESP-NOW (powoduje restarty), dlatego używamy zewnętrznej przetwornicy MP1584EN.
+- **Minimalne napięcie do jazdy:** Układ L298N ma duży spadek napięcia (1,8 V – 4,9 V), więc przy zasilaniu 5 V–6 V silniki mogą nie mieć siły ruszyć. Najlepiej zasilać je napięciem **7,4 V – 12 V** (pakiet 8xAA).
+- **Zworka 5V Enable:** Przy zasilaniu logiki z zewnętrznej przetwornicy (jak w tym projekcie), zworka **musi być zdjęta**. Zasilanie ESP32 z wbudowanego stabilizatora 78M05 w L298N powoduje restarty przy skokach poboru prądu Wi-Fi/ESP-NOW, dlatego używamy zewnętrznej przetwornicy MP1584EN.
 
 ## Schemat podłączenia 
 ![Schemat podłączenia](docs/schemta_podłączenia_robota.drawio.png)
@@ -159,11 +161,9 @@ flowchart TD
     RxInt(["Przerwanie WiFi: Receiver::onDataRecv()"]) --> CheckLen{"len == sizeof(ControlerData)?"}
     CheckLen -- Tak --> CopyData["memcpy do _incomingData<br/>_lastRecvTime = millis()"]
     CheckLen -- Nie --> Ignore(["Ignoruj paczkę"])
-
 ```
 
-## Algorytm sterowania napędem
-
+### Algorytm sterowania napędem
 ```mermaid
 flowchart TD
     Start([Start: drive throttle, steer]) --> Invert["Uwzględnij flagi odwrócenia osi:<br/>accelerate = REVERSE_ACCELERATE ? -throttle : throttle<br/>turn = REVERSE_TURN ? -steer : steer"]
@@ -191,5 +191,4 @@ flowchart TD
         MDir -- Tak --> MFwd["IN1=HIGH, IN2=LOW<br/>writePWM(pwmVal)"]
         MDir -- Nie --> MBwd["IN1=LOW, IN2=HIGH<br/>writePWM(pwmVal)"]
     end
-
 ```
