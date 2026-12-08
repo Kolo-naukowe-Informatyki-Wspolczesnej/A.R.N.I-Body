@@ -51,7 +51,7 @@ W tym projekcie zasilanie silników (12 V) jest oddzielone od zasilania elektron
 | IN2        | GPIO 25  | Sterowanie kierunkiem obrotów Kanału A                                             |
 | IN3        | GPIO 26  | Sterowanie kierunkiem obrotów Kanału B                                             |
 | IN4        | GPIO 27  | Sterowanie kierunkiem obrotów Kanału B                                             |
-| ENB        | GPIO 14  | Regulacja prędkości (PWM, kanał 5) dla Kanału B                                    |
+| ENB        | GPIO 13  | Regulacja prędkości (PWM, kanał 5) dla Kanału B                                    |
 | Zacisk GND | WAGO GND | Wspólna masa — niezbędna, aby sygnały sterujące z ESP32 były poprawnie odczytywane |
 
 ---
@@ -78,7 +78,7 @@ W tym projekcie zasilanie silników (12 V) jest oddzielone od zasilania elektron
 
 | Przewód serwa              | Gdzie podłączyć | Opis                                   |
 |----------------------------|-----------------|----------------------------------------|
-| **Żółty** (ze strzałką)    | ESP32 `GPIO 13` | Sygnał PWM (osobny Timer 0 w kodzie)   |
+| **Żółty** (ze strzałką)    | ESP32 `GPIO 15` | Sygnał PWM (osobny Timer 0 w kodzie)   |
 | **Czerwony** (środkowy)    | WAGO `+5V`      | Zasilanie z przetwornicy MP1584EN      |
 | **Brązowy**                | WAGO `GND`      | Wspólna masa                           |
 

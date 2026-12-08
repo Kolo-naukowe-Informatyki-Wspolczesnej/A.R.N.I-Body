@@ -8,7 +8,6 @@
 
 Chassis robot;
 Receiver radio;
-Servo armServo;
 AudioPlayer audio;
 ServoMechanism mechanism;
 
