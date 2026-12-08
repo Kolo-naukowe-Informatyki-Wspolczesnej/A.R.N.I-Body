@@ -1,4 +1,4 @@
-# Arni — robot zdalnie sterowany na ESP32
+# A.R.N.I — robot zdalnie sterowany na ESP32
 
 Dwukołowy robot zdalnie sterowany przez **ESP-NOW**, wyposażony w mechanizm ramienia na serwie **SG90** oraz odtwarzacz efektów dźwiękowych MP3 z karty microSD przez wzmacniacz I2S **MAX98357A**.
 
@@ -20,7 +20,7 @@ Dwukołowy robot zdalnie sterowany przez **ESP-NOW**, wyposażony w mechanizm ra
 
 ## Zasilanie i rozprowadzenie szyn (WAGO)
 
-W robocie **Arni** zasilanie silników (12 V) jest oddzielone od zasilania elektroniki (5 V), aby uniknąć restartów ESP32 przy ruszaniu, pracy serwa i odtwarzaniu dźwięku.
+W robocie **A.R.N.I** zasilanie silników (12 V) jest oddzielone od zasilania elektroniki (5 V), aby uniknąć restartów ESP32 przy ruszaniu, pracy serwa i odtwarzaniu dźwięku.
 
 1. **Linia 12 V (z koszyka 8xAA):**
    - Czerwony przewód (`+12V`) trafia bezpośrednio na zacisk **`+12V` w L298N** oraz na wejście **`IN+` przetwornicy MP1584EN**.
