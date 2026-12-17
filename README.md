@@ -172,19 +172,27 @@ flowchart TD
     Start([Start: drive throttle, steer]) --> Invert["Uwzględnij flagi odwrócenia osi:<br/>accelerate = REVERSE_ACCELERATE ? -throttle : throttle<br/>turn = REVERSE_TURN ? -steer : steer"]
     Invert --> CheckDead{"abs(accelerate) < 10?"}
     
-    CheckDead -- Tak --> Spin["Obrót w miejscu (czołgowy):<br/>leftWheel = turn<br/>rightWheel = -turn"] --> SetMotors
+    CheckDead -- Tak --> Spin["Obrót w miejscu (czołgowy):<br/>targetLeft = turn<br/>targetRight = -turn"] --> Ramp
     
     CheckDead -- Nie --> CalcCorr["turnCorrection = turn * 0.8"]
     CalcCorr --> CheckDir{"accelerate > 0?<br/>(jazda do przodu)"}
     
-    CheckDir -- Tak --> MixFwd["leftWheel = accelerate + turnCorrection<br/>rightWheel = accelerate - turnCorrection"] --> Norm
-    CheckDir -- Nie --> MixBwd["leftWheel = accelerate - turnCorrection<br/>rightWheel = accelerate + turnCorrection"] --> Norm
+    CheckDir -- Tak --> MixFwd["targetLeft = accelerate + turnCorrection<br/>targetRight = accelerate - turnCorrection"] --> Norm
+    CheckDir -- Nie --> MixBwd["targetLeft = accelerate - turnCorrection<br/>targetRight = accelerate + turnCorrection"] --> Norm
     
-    Norm{"max(|left|, |right|) > 100?"}
-    Norm -- Tak --> Scale["Skaluj proporcjonalnie do max 100%:<br/>wheel = (wheel * 100) / maxVal"] --> SetMotors
-    Norm -- Nie --> SetMotors
+    Norm{"max(|targetLeft|, |targetRight|) > 100?"}
+    Norm -- Tak --> Scale["Skaluj proporcjonalnie do max 100%:<br/>target = (target * 100) / maxVal"] --> Ramp
+    Norm -- Nie --> Ramp
+
+    subgraph Ramp [Chassis::applyRamp dla obu kół]
+        direction TD
+        RStart["Porównaj current (_lastSpeed) z target"] --> RDirChange{"Zmiana kierunku?<br/>(przeciwne znaki)"}
+        RDirChange -- Tak --> RBrake["Hamuj do 0 krokiem BRAKE_STEP"] --> RDone
+        RDirChange -- Nie --> RStep["Zbliżaj się do target krokiem ACCEL_STEP"] --> RDone
+        RDone["Zwróć nową prędkość"]
+    end
     
-    SetMotors["Zapisz _lastLeftSpeed, _lastRightSpeed<br/>Wywołaj Motor::setSpeed() dla obu kół"] --> MotorStart
+    Ramp --> SetMotors["Zapisz _lastLeftSpeed, _lastRightSpeed<br/>Wywołaj Motor::setSpeed() dla obu kół"] --> MotorStart
 
     subgraph Motor [Motor::setSpeed dla każdego koła]
         MotorStart["Ogranicz speedPct do [-100, 100]"] --> IsZero{"setPct == 0?"}
