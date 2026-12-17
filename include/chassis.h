@@ -9,6 +9,7 @@ private:
     Motor _rightMotor;
     int _lastLeftSpeed = 0;
     int _lastRightSpeed = 0;
+    int applyRamp(int current, int target) const;
 
 public:
     Chassis();

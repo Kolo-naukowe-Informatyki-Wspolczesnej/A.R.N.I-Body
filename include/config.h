@@ -6,11 +6,13 @@ namespace Config {
     constexpr bool REVERSE_TURN = false;
 
     // Driving parameters and PWM
-    constexpr uint8_t MIN_PWM = 160;
+    constexpr uint8_t MIN_PWM = 90;
     constexpr uint8_t MAX_PWM = 200; 
     constexpr float STEERING_SENSITIVITY = 0.8f;
     constexpr uint16_t PWM_FREQ = 1000;
     constexpr uint8_t PWM_RES = 8;
+    constexpr uint8_t ACCEL_STEP = 5;
+    constexpr uint8_t BRAKE_STEP = 10;
 
     // Left motor (Channel A)
     constexpr uint8_t PIN_ENA  = 32;
